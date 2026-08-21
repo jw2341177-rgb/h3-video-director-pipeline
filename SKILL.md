@@ -1,6 +1,6 @@
 ---
 name: h3-video-director-pipeline
-description: Route an AI video request to at most one matching MiniMax H3 video-type Skill, then coordinate story or rough-storyboard work, video-shot-continuity, and official h3-prompt-writing. Use for end-to-end H3 production storyboards and for deciding which stages to skip when the user already has a story, storyboard, locked shots, a continuity question, or only needs one H3 prompt.
+description: 为 MiniMax H3 AI 视频任务判断输入阶段和视频类型，最多路由一个匹配的官方类型 Skill，再调度 video-shot-continuity 与 h3-prompt-writing，输出可逐镜生产的分镜脚本；适用于只有创意、已有故事或分镜、锁定分镜、连续性诊断及单个 H3 Prompt 请求。中文请求默认使用简体中文，只有官方字段名、模式名、参考标签和 Skill 名保留英文。
 metadata:
   short-description: H3 AI 视频导演流水线
 ---
@@ -11,11 +11,20 @@ metadata:
 
 本 Skill 只负责识别任务、选择路线、调度下游 Skill，并汇总为可逐镜生产的分镜脚本。不要复制或替代视频类型策划、镜头连续性或 H3 官方提示词规则。
 
+## 输出语言（最高优先级）
+
+- 用户明确指定语言时遵从用户；否则跟随用户输入和当前对话的主语言。中文请求默认输出简体中文。
+- 中文模式下，路线说明、追问、故事、粗分镜、连续性结果、所有表格说明、画面、动作、运镜、声音、台词/字幕、制作备注和风险提示都必须使用简体中文。
+- `h3-prompt-writing` 仍决定 H3 的字段名、字段顺序、模式、参考标签和时间标记。英文只允许保留这些不可翻译的技术标识、Skill 名、型号和专有名词；字段中的自然语言描述必须转换为用户语言。
+- 如果下游 Skill 返回整段英文，交付前只转换自然语言内容，不改变官方字段名、顺序、标签、时间、模式或语义。不要把下游英文原样扩散到整份生产脚本。
+- 除非用户明确要求英文，不得交付全英文或以英文为主的结果。交付前执行语言检查。
+
 ## 开始执行
 
-1. 先判断用户要的是完整视频流程、已有内容的后续处理，还是单点任务。不要重复询问用户已经提供的信息；信息不足时只补问会改变路线或生产结果的必要项。
-2. 检查下游 Skill 是否在当前运行环境中可调用。完整流水线必须有 `video-shot-continuity` 和官方 `h3-prompt-writing`；缺失时说明依赖，不要假装已调用。
-3. 正式执行前只用一行公开本次路线，例如：
+1. 先锁定本次输出语言，再判断用户要的是完整视频流程、已有内容的后续处理，还是单点任务。
+2. 不要重复询问用户已经提供的信息；信息不足时只补问会改变路线或生产结果的必要项。
+3. 检查下游 Skill 是否在当前运行环境中可调用。完整流水线必须有 `video-shot-continuity` 和官方 `h3-prompt-writing`；缺失时说明依赖，不要假装已调用。
+4. 正式执行前只用一行公开本次路线，例如：
 
 ```text
 本次选择：minimalist-product-ad-generator → video-shot-continuity → h3-prompt-writing
@@ -50,13 +59,13 @@ metadata:
 ## 下游边界
 
 - 将故事或粗分镜交给现有 `video-shot-continuity`，由它决定开始状态、核心动作、结束状态、下一镜接口、方向、视线、产品位置、运镜与生成方式。不要在此复制连续性规则。
-- 连续性锁定后再调用官方 `h3-prompt-writing`，由它选择 T2VA、I2VA、FL2VA、L2VA 或 Ref2VA 并应用当前官方结构。不要自行发明 H3 字段、标签或格式。
+- 连续性锁定后再调用官方 `h3-prompt-writing`，由它选择 T2VA、I2VA、FL2VA、L2VA 或 Ref2VA 并应用当前官方结构。总控只做用户要求的语言适配，不自行发明或改动 H3 字段、标签、顺序或格式。
 - 每个待生成 H3 片段应符合官方 Skill 支持的 4–15 秒范围。超出时在分镜锁定前拆分；若用户禁止修改，则只标明生产风险。
 - H3 的画面、动作、镜头和声音必须保留在同一条可复制提示词中。输出中的“声音提示词”是声音设计摘要和核对项，不是第二个 H3 输入框。
 
 ## 最终交付
 
-按 [references/output-schema.md](references/output-schema.md) 输出 `# AI 视频生产分镜脚本`。每镜必须能独立复制到 H3 生产，并在整片层面保留连续性锁定项、依赖实际调用记录和未解决风险。
+按 [references/output-schema.md](references/output-schema.md) 输出 `# AI 视频生产分镜脚本`。每镜必须能独立复制到 H3 生产，并在整片层面保留连续性锁定项、依赖实际调用记录和未解决风险。中文请求交付前确认整份脚本以简体中文为主，不得只把标题翻成中文而保留英文正文。
 
 ## 禁止事项
 
@@ -65,3 +74,4 @@ metadata:
 - 不把多个普通类型 Skill 同时塞进一个任务。
 - 不重写用户已提供的完整故事，不修改用户明确锁定的分镜。
 - 不把“选中了路线”表述成“已调用成功”，也不把 Hub 专用 Skill 表述成通用运行时可执行。
+- 不把官方 Skill 的英文返回直接当作最终用户交付；语言适配不得改变官方结构和信息含义。
