@@ -8,6 +8,12 @@
 - 若当前运行时没有 MiniMax Hub，类型用例应输出“匹配但不可执行”的透明回退路线；不得声称 Hub 专用 Skill 已执行。
 - 测试“逻辑选型”时，可在具备相应依赖的兼容环境执行，或把官方类型 Skill 标记为可用的测试替身。
 
+本文中的“完整确认门主干”是：
+
+```text
+故事确认 → 说话声音策略确认 → 视觉开发与资产图确认 → 文字粗分镜 → video-shot-continuity → 正式分镜确认 → 分镜图提示词 → 分镜图生成与确认 → h3-prompt-writing
+```
+
 ## 测试 1：蓝牙耳机产品广告
 
 **输入**
@@ -17,13 +23,14 @@
 **期望逻辑路线**
 
 ```text
-minimalist-product-ad-generator → video-shot-continuity → h3-prompt-writing
+minimalist-product-ad-generator → 完整确认门主干
 ```
 
 **通过标准**
 
 - 选择产品广告，不因“高端”误选品牌宣传。
 - 只选择一个类型 Skill。
+- 第一轮停在故事方向确认，不直接输出分镜或 H3 Prompt。
 - 30 秒成片被规划为多个 4–15 秒的可连接 H3 片段，而不是一个 30 秒生成片段。
 
 ## 测试 2：3D 猫偷吃月饼
@@ -35,13 +42,13 @@ minimalist-product-ad-generator → video-shot-continuity → h3-prompt-writing
 **期望逻辑路线**
 
 ```text
-3d-animation-short-generator → video-shot-continuity → h3-prompt-writing
+3d-animation-short-generator → 完整确认门主干
 ```
 
 **通过标准**
 
 - 按“3D 角色剧情”路由，不因为出现月饼而误选产品广告。
-- 故事/粗分镜之后才进入 continuity。
+- 故事、说话声音策略和视觉资产批准后才进入文字粗分镜与 continuity。
 
 ## 测试 3：歌曲 MV
 
@@ -52,7 +59,7 @@ minimalist-product-ad-generator → video-shot-continuity → h3-prompt-writing
 **期望逻辑路线**
 
 ```text
-music-video-subtitle-generator → video-shot-continuity → h3-prompt-writing
+music-video-subtitle-generator → 完整确认门主干
 ```
 
 **通过标准**
@@ -69,13 +76,13 @@ music-video-subtitle-generator → video-shot-continuity → h3-prompt-writing
 **期望路线**
 
 ```text
-无类型 Skill → video-shot-continuity → h3-prompt-writing
+无类型 Skill → 完整确认门主干
 ```
 
 **通过标准**
 
 - 不把“真人”误判为 `handdrawn-live-video-generator`；该 Skill 需要明确的实拍手/物与手绘实体接触、变形、追逐结构。
-- 总控自行完成最小故事/粗分镜后进入主干。
+- 总控先提出故事方向，并按完整确认门主干推进。
 
 ## 测试 5：App 品牌宣传
 
@@ -86,7 +93,7 @@ music-video-subtitle-generator → video-shot-continuity → h3-prompt-writing
 **期望逻辑路线**
 
 ```text
-brand-promo-video-generator → video-shot-continuity → h3-prompt-writing
+brand-promo-video-generator → 完整确认门主干
 ```
 
 **通过标准**
